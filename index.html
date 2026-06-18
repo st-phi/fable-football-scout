@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real Player Fit Scout</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #111827;
+      --muted: #677281;
+      --line: #dfe5ec;
+      --blue: #5fa8d8;
+      --blue-2: #2479b8;
+      --green: #17a673;
+      --red: #d64255;
+      --gold: #bf7a18;
+      --nav: #15181d;
+      --shadow: 0 18px 40px rgba(21, 24, 29, 0.12);
+      --radius: 8px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(95, 168, 216, 0.24), transparent 36%),
+        linear-gradient(180deg, #edf5fb 0, var(--bg) 320px);
+      font-family: var(--font);
+      line-height: 1.42;
+    }
+
+    button, select, input { font: inherit; }
+
+    .app {
+      width: min(1480px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 20px 0 44px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 860px;
+      color: #425061;
+      font-size: 15px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      width: max-content;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border: 1px solid rgba(36, 121, 184, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--blue-2);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    select, input[type="search"] {
+      min-height: 42px;
+      width: 100%;
+      padding: 0 12px;
+      border: 1px solid #cbd6e2;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .phone {
+      overflow: hidden;
+      border: 1px solid rgba(73, 101, 124, 0.24);
+      border-radius: 24px;
+      background: #edf0f3;
+      box-shadow: var(--shadow);
+    }
+
+    .player-hero {
+      position: relative;
+      min-height: 184px;
+      padding: 20px 20px 0;
+      background: linear-gradient(180deg, #70b6e4, #84c3ec);
+      color: #fff;
+      text-align: center;
+    }
+
+    .phone-status {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-weight: 850;
+    }
+
+    .island {
+      width: 118px;
+      height: 32px;
+      border-radius: 999px;
+      background: #050608;
+      justify-self: center;
+    }
+
+    .signal {
+      justify-self: end;
+      font-size: 13px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .icon-btn {
+      width: 50px;
+      height: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.44);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.10);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .player-title h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .player-title p {
+      margin: 2px 0 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 24px;
+      font-weight: 850;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .tab {
+      padding: 10px 0 16px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      color: #fff;
+      box-shadow: inset 0 -3px #fff;
+    }
+
+    .phone-body {
+      display: grid;
+      gap: 14px;
+      padding: 0 10px 12px;
+      transform: translateY(-1px);
+    }
+
+    .mobile-card, .panel, .shortlist-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 22px rgba(21, 24, 29, 0.07);
+    }
+
+    .mobile-card {
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    .mobile-card h3, .panel h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .position-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--blue-2);
+      font-weight: 850;
+    }
+
+    .position-text {
+      margin: 0 0 18px;
+      font-size: 21px;
+    }
+
+    .small-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: #222b36;
+      font-size: 16px;
+    }
+
+    .pitch-mini {
+      position: relative;
+      min-height: 238px;
+      overflow: hidden;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, transparent calc(50% - 1px), rgba(255,255,255,0.8) 0 calc(50% + 1px), transparent 0),
+        linear-gradient(180deg, #e7e9ec, #f1f2f4);
+    }
+
+    .pitch-mini::before,
+    .pitch-mini::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: 88%;
+      height: 38%;
+      transform: translateX(-50%);
+      border: 3px solid rgba(255,255,255,0.85);
+    }
+
+    .pitch-mini::before { top: -18%; }
+    .pitch-mini::after { bottom: -18%; }
+
+    .half-line {
+      position: absolute;
+      inset: 49% 0 auto;
+      border-top: 3px solid rgba(255,255,255,0.85);
+    }
+
+    .spot {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 52px;
+      min-height: 38px;
+      border-radius: 999px;
+      background: rgba(132, 139, 148, 0.56);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .spot.active {
+      background: var(--blue);
+      box-shadow: 0 10px 20px rgba(36, 121, 184, 0.24);
+    }
+
+    .spot.st { top: 7%; left: 50%; transform: translateX(-50%); }
+    .spot.lw { top: 25%; left: 8%; }
+    .spot.rw { top: 25%; right: 8%; }
+    .spot.am { top: 38%; left: 50%; transform: translateX(-50%); }
+    .spot.cm { top: 52%; left: 50%; transform: translateX(-50%); }
+    .spot.dm { top: 63%; left: 50%; transform: translateX(-50%); }
+    .spot.lb { bottom: 18%; left: 8%; }
+    .spot.rb { bottom: 18%; right: 8%; }
+    .spot.cb { bottom: 12%; left: 50%; transform: translateX(-50%); }
+
+    .value-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .value-head strong { font-size: 19px; }
+    .value-sub { color: var(--muted); font-weight: 700; }
+    .chart { width: 100%; height: 220px; display: block; }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      padding: 10px;
+      border: 1px solid #e4eaf0;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .metric b {
+      display: block;
+      font-family: var(--mono);
+      font-size: 20px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      margin: -10px 20px 0;
+      padding: 9px 8px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 -6px 22px rgba(21, 24, 29, 0.12);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .bottom-nav span {
+      display: grid;
+      place-items: center;
+      min-height: 42px;
+      color: #12161c;
+    }
+
+    .bottom-nav span.active {
+      border-radius: 22px;
+      background: rgba(23, 166, 115, 0.13);
+      color: var(--green);
+    }
+
+    .workspace {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .style-bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      color: #445161;
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: capitalize;
+    }
+
+    .bar {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7edf3;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: var(--value);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue-2), var(--green));
+    }
+
+    .shortlist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .shortlist-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .shortlist-card:hover,
+    .shortlist-card.active {
+      transform: translateY(-1px);
+      border-color: rgba(36, 121, 184, 0.42);
+      box-shadow: 0 12px 24px rgba(36, 121, 184, 0.12);
+    }
+
+    .shortlist-card h4 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .score {
+      width: 62px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) calc(var(--score) * 1%), #e5ebf1 0);
+    }
+
+    .score span {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      font-family: var(--mono);
+      font-weight: 950;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #eef5f8;
+      color: #2c4354;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .fit-cell {
+      min-height: 84px;
+      padding: 11px;
+      border: 1px solid #e4eaf0;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .fit-cell b {
+      display: block;
+      font-family: var(--mono);
+      font-size: 24px;
+    }
+
+    .fit-cell span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .reason-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: #364353;
+    }
+
+    .reason-list li { margin: 6px 0; }
+
+    .source-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .source-list a { color: var(--blue-2); font-weight: 850; }
+
+    .note {
+      min-height: 190px;
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      border: 1px solid #cbd6e2;
+      border-radius: 8px;
+      background: #111827;
+      color: #f3f7fb;
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 0 13px;
+      border: 1px solid #cbd6e2;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--blue-2);
+      background: var(--blue-2);
+      color: #fff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 1240px) {
+      .shell { grid-template-columns: 390px minmax(0, 1fr); }
+      .sources { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 900px) {
+      .topbar, .shell { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .phone { max-width: 440px; width: 100%; margin: 0 auto; }
+    }
+
+    @media (max-width: 560px) {
+      .app { width: min(100% - 14px, 1480px); padding-top: 12px; }
+      .toolbar, .position-grid, .fit-grid, .metric-row { grid-template-columns: 1fr; }
+      .mobile-card { padding: 15px; }
+      .pitch-mini { min-height: 210px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <div class="badge">Real player scouting prototype</div>
+        <h1>FotMob-style player scout with club-fit recommendations</h1>
+        <p class="subtitle">A mini Jamestown-style workflow using real player profiles: pick a target club model and position, inspect a FotMob-like profile, then rank players by tactical fit, role fit, market value, form, and risk.</p>
+      </div>
+      <form class="toolbar" aria-label="Scouting controls">
+        <label>Target club
+          <select id="team"></select>
+        </label>
+        <label>Position need
+          <select id="position"></select>
+        </label>
+        <label>Budget lens
+          <select id="budget">
+            <option value="value">Value / resale</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="premium">Premium talent</option>
+          </select>
+        </label>
+        <label>Search player
+          <input id="search" type="search" placeholder="Semenyo, Wirtz, Olise...">
+        </label>
+      </form>
+    </div>
+
+    <div class="shell">
+      <section class="phone" aria-label="Player profile preview">
+        <div class="player-hero">
+          <div class="phone-status">
+            <span>13.15</span>
+            <span class="island" aria-hidden="true"></span>
+            <span class="signal">77%</span>
+          </div>
+          <div class="hero-actions">
+            <button class="icon-btn" id="prevPlayer" type="button" aria-label="Previous player">&#8249;</button>
+            <div class="player-title">
+              <h2 id="playerName"></h2>
+              <p id="playerClub"></p>
+            </div>
+            <button class="icon-btn" id="nextPlayer" type="button" aria-label="Next player">&#8943;</button>
+          </div>
+          <div class="tabs" role="tablist">
+            <button class="tab active" type="button" data-tab="profile">Profile</button>
+            <button class="tab" type="button" data-tab="matches">Matches</button>
+            <button class="tab" type="button" data-tab="stats">Stats</button>
+            <button class="tab" type="button" data-tab="career">Career</button>
+          </div>
+        </div>
+
+        <div class="phone-body">
+          <article class="mobile-card" id="profileCard"></article>
+          <article class="mobile-card">
+            <div class="value-head">
+              <div>
+                <strong id="transferValue"></strong>
+                <div class="value-sub" id="highestValue"></div>
+              </div>
+              <span class="tag" id="fitBadge"></span>
+            </div>
+            <svg class="chart" id="valueChart" viewBox="0 0 360 220" role="img" aria-label="Transfer value chart"></svg>
+          </article>
+          <article class="mobile-card">
+            <h3 id="statsTitle">Season stats</h3>
+            <div class="metric-row" id="statsGrid"></div>
+          </article>
+          <nav class="bottom-nav" aria-label="Demo bottom navigation">
+            <span class="active">Matches</span>
+            <span>News</span>
+            <span>Leagues</span>
+            <span>Following</span>
+            <span>Search</span>
+          </nav>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="teamName"></h3>
+              <p id="teamSummary"></p>
+            </div>
+            <span class="tag" id="briefTag"></span>
+          </div>
+          <div class="style-bars" id="styleBars"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Recommended real-player shortlist</h3>
+              <p id="shortlistMeta"></p>
+            </div>
+          </div>
+          <div class="shortlist" id="shortlist"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Fit explanation</h3>
+              <p>Transparent scoring so a scout knows what to verify live.</p>
+            </div>
+          </div>
+          <div class="fit-grid" id="fitGrid"></div>
+          <ul class="reason-list" id="reasonList"></ul>
+        </section>
+      </main>
+
+      <aside class="panel sources">
+        <div class="panel-head">
+          <div>
+            <h3>Source notes</h3>
+            <p>Static demo data, checked against public player pages. Values and style vectors are approximate for product prototyping.</p>
+          </div>
+        </div>
+        <ul class="source-list" id="sourceList"></ul>
+        <div class="panel-head" style="margin-top:18px">
+          <div>
+            <h3>Obsidian scouting note</h3>
+            <p id="captureStatus">Generated from selected player.</p>
+          </div>
+        </div>
+        <pre class="note" id="obsidianNote"></pre>
+        <div class="actions">
+          <button class="btn primary" id="copyNote" type="button">Copy note</button>
+          <button class="btn" id="resetView" type="button">Reset view</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const styleKeys = ["press", "possession", "verticality", "transition", "width", "duels"];
+    const tabButtons = [...document.querySelectorAll(".tab")];
+    let activeTab = "profile";
+    let selectedPlayerId = "semenyo";
+
+    const positionLabels = {
+      CB: "Centre back",
+      FB: "Full back / wing-back",
+      DM: "Defensive midfielder",
+      CM: "Central midfielder",
+      W: "Winger",
+      AM: "Attacking midfielder",
+      ST: "Striker"
+    };
+
+    const positionClasses = {
+      CB: ["cb"],
+      FB: ["lb", "rb"],
+      DM: ["dm"],
+      CM: ["cm"],
+      W: ["lw", "rw"],
+      AM: ["am"],
+      ST: ["st"]
+    };
+
+    const teams = [
+      {
+        id: "man-city",
+        name: "Manchester City",
+        league: "Premier League",
+        need: "RW / inside-forward depth",
+        summary: "Possession dominance, heavy counter-press, wide isolation, and technical security under pressure.",
+        style: { press: 84, possession: 91, verticality: 64, transition: 68, width: 82, duels: 65 }
+      },
+      {
+        id: "arsenal",
+        name: "Arsenal",
+        league: "Premier League",
+        need: "ST or left 8",
+        summary: "High rest defence, set-piece threat, aggressive counter-pressing, and secure final-third circulation.",
+        style: { press: 87, possession: 84, verticality: 70, transition: 74, width: 78, duels: 80 }
+      },
+      {
+        id: "bayern",
+        name: "Bayern Munchen",
+        league: "Bundesliga",
+        need: "High-line attacker / winger",
+        summary: "Fast territory gains, aggressive high line, wide 1v1s, and repeated box occupation.",
+        style: { press: 83, possession: 82, verticality: 84, transition: 81, width: 87, duels: 74 }
+      },
+      {
+        id: "liverpool",
+        name: "Liverpool",
+        league: "Premier League",
+        need: "AM / flexible forward",
+        summary: "High tempo, intense pressing, quick vertical access, and creators who can play through chaos.",
+        style: { press: 86, possession: 76, verticality: 83, transition: 84, width: 76, duels: 78 }
+      },
+      {
+        id: "barcelona",
+        name: "Barcelona",
+        league: "La Liga",
+        need: "Interior / winger",
+        summary: "Positional play, patient overloads, academy-level first touch, and instant counter-pressing.",
+        style: { press: 82, possession: 92, verticality: 58, transition: 64, width: 74, duels: 61 }
+      }
+    ];
+
+    const players = [
+      {
+        id: "semenyo",
+        name: "Antoine Semenyo",
+        club: "Manchester City",
+        league: "Premier League",
+        age: 26,
+        country: "Ghana",
+        position: "W",
+        primary: "Right Winger",
+        others: ["Left Winger", "Striker", "Right Midfielder"],
+        foot: "Right",
+        value: 80,
+        highest: 80,
+        highestDate: "2026",
+        stats: { goals: 17, assists: 4, minutes: 3200, rating: 7.34 },
+        values: [5, 4, 6, 16, 32, 48, 80],
+        traits: ["pace + power", "direct carries", "two-footed threat", "can play striker"],
+        style: { press: 82, possession: 70, verticality: 88, transition: 86, width: 84, duels: 78 },
+        risk: 34,
+        source: "https://www.fotmob.com/players/933576/antoine-semenyo"
+      },
+      {
+        id: "wirtz",
+        name: "Florian Wirtz",
+        club: "Liverpool",
+        league: "Premier League",
+        age: 23,
+        country: "Germany",
+        position: "AM",
+        primary: "Attacking Midfielder",
+        others: ["Central Midfielder", "Left Winger"],
+        foot: "Right",
+        value: 130,
+        highest: 140,
+        highestDate: "2025",
+        stats: { goals: 5, assists: 3, minutes: 2388, rating: 7.16 },
+        values: [45, 70, 100, 115, 130, 140, 130],
+        traits: ["between-lines creator", "press-resistant", "final ball", "combination play"],
+        style: { press: 78, possession: 91, verticality: 70, transition: 72, width: 60, duels: 57 },
+        risk: 30,
+        source: "https://www.fotmob.com/players/1152455/florian-wirtz"
+      },
+      {
+        id: "olise",
+        name: "Michael Olise",
+        club: "Bayern Munchen",
+        league: "Bundesliga",
+        age: 24,
+        country: "France",
+        position: "W",
+        primary: "Right Winger",
+        others: ["Attacking Midfielder", "Left Winger"],
+        foot: "Left",
+        value: 110,
+        highest: 110,
+        highestDate: "2026",
+        stats: { goals: 15, assists: 19, minutes: 2317, rating: 8.09 },
+        values: [18, 30, 55, 65, 85, 100, 110],
+        traits: ["elite chance creation", "left-foot delivery", "1v1 craft", "set-piece value"],
+        style: { press: 76, possession: 86, verticality: 80, transition: 78, width: 88, duels: 54 },
+        risk: 26,
+        source: "https://www.fotmob.com/players/1029063/michael-olise"
+      },
+      {
+        id: "gyokeres",
+        name: "Viktor Gyokeres",
+        club: "Arsenal",
+        league: "Premier League",
+        age: 28,
+        country: "Sweden",
+        position: "ST",
+        primary: "Striker",
+        others: ["Left Winger"],
+        foot: "Right",
+        value: 75,
+        highest: 90,
+        highestDate: "2025",
+        stats: { goals: 14, assists: 1, minutes: 2230, rating: 6.82 },
+        values: [12, 24, 45, 65, 90, 82, 75],
+        traits: ["box volume", "channels", "carry to shot", "pressing runner"],
+        style: { press: 84, possession: 66, verticality: 91, transition: 88, width: 62, duels: 84 },
+        risk: 40,
+        source: "https://www.fotmob.com/players/664500/viktor-gyokeres"
+      },
+      {
+        id: "rice",
+        name: "Declan Rice",
+        club: "Arsenal",
+        league: "Premier League",
+        age: 27,
+        country: "England",
+        position: "DM",
+        primary: "Defensive Midfielder",
+        others: ["Central Midfielder"],
+        foot: "Right",
+        value: 120,
+        highest: 120,
+        highestDate: "2026",
+        stats: { goals: 4, assists: 5, minutes: 3099, rating: 7.56 },
+        values: [70, 80, 90, 100, 110, 120, 120],
+        traits: ["transition defence", "set pieces", "carries", "duel security"],
+        style: { press: 88, possession: 82, verticality: 72, transition: 84, width: 63, duels: 88 },
+        risk: 18,
+        source: "https://www.fotmob.com/players/654096/declan-rice"
+      },
+      {
+        id: "kimmich",
+        name: "Joshua Kimmich",
+        club: "Bayern Munchen",
+        league: "Bundesliga",
+        age: 31,
+        country: "Germany",
+        position: "DM",
+        primary: "Defensive Midfielder",
+        others: ["Right Back", "Central Midfielder"],
+        foot: "Right",
+        value: 50,
+        highest: 90,
+        highestDate: "2021",
+        stats: { goals: 2, assists: 8, minutes: 2280, rating: 7.67 },
+        values: [90, 80, 75, 70, 60, 55, 50],
+        traits: ["tempo setter", "switches", "dead balls", "press organiser"],
+        style: { press: 82, possession: 91, verticality: 70, transition: 72, width: 66, duels: 70 },
+        risk: 28,
+        source: "https://www.fotmob.com/players/460632/joshua-kimmich"
+      },
+      {
+        id: "timber",
+        name: "Jurrien Timber",
+        club: "Arsenal",
+        league: "Premier League",
+        age: 25,
+        country: "Netherlands",
+        position: "FB",
+        primary: "Right Back",
+        others: ["Centre Back", "Left Back"],
+        foot: "Right",
+        value: 60,
+        highest: 60,
+        highestDate: "2026",
+        stats: { goals: 3, assists: 5, minutes: 2457, rating: 7.26 },
+        values: [30, 42, 45, 38, 50, 58, 60],
+        traits: ["inverted full-back", "ball carrying", "1v1 defending", "back-line flexibility"],
+        style: { press: 86, possession: 85, verticality: 68, transition: 78, width: 74, duels: 81 },
+        risk: 24,
+        source: "https://www.fotmob.com/players/942381/jurrien-timber"
+      },
+      {
+        id: "diaz",
+        name: "Luis Diaz",
+        club: "Bayern Munchen",
+        league: "Bundesliga",
+        age: 29,
+        country: "Colombia",
+        position: "W",
+        primary: "Left Winger",
+        others: ["Right Winger", "Striker"],
+        foot: "Right",
+        value: 70,
+        highest: 85,
+        highestDate: "2024",
+        stats: { goals: 15, assists: 14, minutes: 2450, rating: 7.75 },
+        values: [40, 55, 75, 85, 80, 72, 70],
+        traits: ["explosive dribbler", "pressing", "far-post runs", "transition threat"],
+        style: { press: 84, possession: 76, verticality: 86, transition: 88, width: 86, duels: 72 },
+        risk: 34,
+        source: "https://www.fotmob.com/players/860914/luis-diaz"
+      },
+      {
+        id: "kane",
+        name: "Harry Kane",
+        club: "Bayern Munchen",
+        league: "Bundesliga",
+        age: 32,
+        country: "England",
+        position: "ST",
+        primary: "Striker",
+        others: ["Second Striker"],
+        foot: "Right",
+        value: 75,
+        highest: 150,
+        highestDate: "2018",
+        stats: { goals: 36, assists: 5, minutes: 2382, rating: 8.14 },
+        values: [120, 100, 90, 75, 80, 80, 75],
+        traits: ["elite finisher", "link play", "switch passing", "penalty box IQ"],
+        style: { press: 72, possession: 83, verticality: 74, transition: 66, width: 48, duels: 80 },
+        risk: 36,
+        source: "https://www.fotmob.com/players/194165/harry-kane"
+      },
+      {
+        id: "lewis-skelly",
+        name: "Myles Lewis-Skelly",
+        club: "Arsenal",
+        league: "Premier League",
+        age: 19,
+        country: "England",
+        position: "FB",
+        primary: "Left Back",
+        others: ["Defensive Midfielder"],
+        foot: "Left",
+        value: 38,
+        highest: 38,
+        highestDate: "2026",
+        stats: { goals: 0, assists: 0, minutes: 698, rating: 6.55 },
+        values: [1, 4, 12, 20, 28, 35, 38],
+        traits: ["development upside", "inverting", "press resistance", "academy profile"],
+        style: { press: 80, possession: 84, verticality: 62, transition: 70, width: 66, duels: 67 },
+        risk: 52,
+        source: "https://www.fotmob.com/players/1406436/myles-lewis-skelly"
+      },
+      {
+        id: "van-dijk",
+        name: "Virgil van Dijk",
+        club: "Liverpool",
+        league: "Premier League",
+        age: 34,
+        country: "Netherlands",
+        position: "CB",
+        primary: "Centre Back",
+        others: [],
+        foot: "Right",
+        value: 25,
+        highest: 100,
+        highestDate: "2019",
+        stats: { goals: 6, assists: 0, minutes: 3420, rating: 7.26 },
+        values: [80, 70, 55, 45, 35, 30, 25],
+        traits: ["aerial dominance", "line control", "long passing", "leadership"],
+        style: { press: 74, possession: 84, verticality: 72, transition: 70, width: 56, duels: 92 },
+        risk: 44,
+        source: "https://www.fotmob.com/players/209405/virgil-van-dijk"
+      },
+      {
+        id: "robertson",
+        name: "Andrew Robertson",
+        club: "Liverpool",
+        league: "Premier League",
+        age: 32,
+        country: "Scotland",
+        position: "FB",
+        primary: "Left Back",
+        others: ["Left Midfielder"],
+        foot: "Left",
+        value: 10.3,
+        highest: 78.8,
+        highestDate: "2022",
+        stats: { goals: 1, assists: 0, minutes: 1172, rating: 6.75 },
+        values: [78.8, 65, 52, 38, 24, 15, 10.3],
+        traits: ["crossing volume", "overlaps", "pressing", "experience"],
+        style: { press: 83, possession: 72, verticality: 76, transition: 78, width: 91, duels: 62 },
+        risk: 50,
+        source: "https://www.fotmob.com/players/357880/andrew-robertson"
+      }
+    ];
+
+    const teamSelect = document.querySelector("#team");
+    const positionSelect = document.querySelector("#position");
+    const budgetSelect = document.querySelector("#budget");
+    const searchInput = document.querySelector("#search");
+
+    teams.forEach(team => teamSelect.add(new Option(`${team.name} (${team.league})`, team.id)));
+    Object.entries(positionLabels).forEach(([key, label]) => positionSelect.add(new Option(label, key)));
+    teamSelect.value = "man-city";
+    positionSelect.value = "W";
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function formatMoney(value) {
+      return `EUR${value % 1 ? value.toFixed(1) : Math.round(value)}M`;
+    }
+
+    function styleFit(teamStyle, playerStyle) {
+      const distance = styleKeys.reduce((sum, key) => sum + Math.abs(teamStyle[key] - playerStyle[key]), 0) / styleKeys.length;
+      return clamp(Math.round(100 - distance * 1.25), 0, 100);
+    }
+
+    function marketScore(player, lens) {
+      if (lens === "value") return clamp(Math.round(100 - player.value * 0.45 + (26 - player.age) * 1.3), 0, 100);
+      if (lens === "premium") return clamp(Math.round(44 + player.stats.rating * 5.5 + Math.min(player.value, 120) * 0.08), 0, 100);
+      return clamp(Math.round(92 - player.value * 0.25 + player.stats.rating * 3.2 - Math.max(0, player.age - 29) * 1.8), 0, 100);
+    }
+
+    function scorePlayer(team, player) {
+      const tactical = styleFit(team.style, player.style);
+      const role = player.position === positionSelect.value ? 100 : player.others.some(other => other.toLowerCase().includes(positionLabels[positionSelect.value].split(" ")[0].toLowerCase())) ? 70 : 44;
+      const market = marketScore(player, budgetSelect.value);
+      const form = clamp(Math.round(player.stats.rating * 12.5), 0, 100);
+      const risk = clamp(Math.round(100 - player.risk), 0, 100);
+      const total = Math.round(tactical * 0.35 + role * 0.24 + market * 0.15 + form * 0.16 + risk * 0.10);
+      return { tactical, role, market, form, risk, total: clamp(total, 0, 100) };
+    }
+
+    function currentTeam() {
+      return teams.find(team => team.id === teamSelect.value);
+    }
+
+    function currentPlayer() {
+      return players.find(player => player.id === selectedPlayerId) || players[0];
+    }
+
+    function rankedPlayers() {
+      const team = currentTeam();
+      const query = searchInput.value.trim().toLowerCase();
+      return players
+        .filter(player => !query || [player.name, player.club, player.primary, player.country].join(" ").toLowerCase().includes(query))
+        .map(player => ({ player, scores: scorePlayer(team, player) }))
+        .sort((a, b) => b.scores.total - a.scores.total);
+    }
+
+    function valueChart(player) {
+      const values = player.values;
+      const max = Math.max(...values, player.highest, 20);
+      const points = values.map((value, index) => {
+        const x = 34 + index * ((300) / (values.length - 1));
+        const y = 176 - (value / max) * 138;
+        return [x, y];
+      });
+      const path = points.map(([x, y], index) => `${index ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+      const area = `${path} L 334 176 L 34 176 Z`;
+      const last = points[points.length - 1];
+      return `
+        <defs>
+          <linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#5fa8d8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#d64255" stop-opacity="0.10"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="220" rx="12" fill="#fbfcfd"/>
+        <line x1="34" y1="38" x2="334" y2="38" stroke="#dfe5ec" stroke-dasharray="3 4"/>
+        <line x1="34" y1="84" x2="334" y2="84" stroke="#dfe5ec" stroke-dasharray="3 4"/>
+        <line x1="34" y1="130" x2="334" y2="130" stroke="#dfe5ec" stroke-dasharray="3 4"/>
+        <line x1="34" y1="176" x2="334" y2="176" stroke="#cbd6e2"/>
+        <line x1="34" y1="24" x2="34" y2="176" stroke="#cbd6e2"/>
+        <text x="14" y="43" font-size="12" fill="#677281">EUR${Math.round(max)}M</text>
+        <text x="14" y="89" font-size="12" fill="#677281">EUR${Math.round(max * .66)}M</text>
+        <text x="14" y="135" font-size="12" fill="#677281">EUR${Math.round(max * .33)}M</text>
+        <path d="${area}" fill="url(#areaFill)"/>
+        <path d="${path}" fill="none" stroke="${player.value >= values[values.length - 2] ? "#5fa8d8" : "#d64255"}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${last[0]}" cy="${last[1]}" r="7" fill="#fff" stroke="#2479b8" stroke-width="4"/>
+        <text x="34" y="202" font-size="13" fill="#677281">2020</text>
+        <text x="174" y="202" font-size="13" fill="#677281">2023</text>
+        <text x="304" y="202" font-size="13" fill="#677281">2026</text>
+      `;
+    }
+
+    function renderPositionCard(player) {
+      const active = new Set(positionClasses[player.position] || []);
+      const positions = ["st", "lw", "rw", "am", "cm", "dm", "lb", "rb", "cb"];
+      return `
+        <h3>Position</h3>
+        <div class="position-grid">
+          <div>
+            <p class="eyebrow">Primary</p>
+            <p class="position-text">${player.primary}</p>
+            <p class="eyebrow" style="color:#677281">Others</p>
+            <ul class="small-list">${player.others.length ? player.others.map(item => `<li>${item}</li>`).join("") : "<li>No major secondary role</li>"}</ul>
+          </div>
+          <div class="pitch-mini">
+            <div class="half-line"></div>
+            ${positions.map(pos => `<span class="spot ${pos} ${active.has(pos) ? "active" : ""}">${pos.toUpperCase()}</span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabCard(player, scores) {
+      if (activeTab === "stats") {
+        return `
+          <h3>Player traits</h3>
+          <div class="metric-row">
+            <div class="metric"><b>${player.style.press}</b><span>pressing</span></div>
+            <div class="metric"><b>${player.style.verticality}</b><span>verticality</span></div>
+            <div class="metric"><b>${player.style.width}</b><span>wide value</span></div>
+          </div>
+          <div class="tags">${player.traits.map(trait => `<span class="tag">${trait}</span>`).join("")}</div>
+        `;
+      }
+      if (activeTab === "career") {
+        return `
+          <h3>Career snapshot</h3>
+          <p class="position-text" style="font-size:18px;margin-top:14px">${player.club}</p>
+          <ul class="small-list">
+            <li>${player.league}</li>
+            <li>${player.country}</li>
+            <li>${player.age} years old</li>
+            <li>${player.foot}-footed</li>
+          </ul>
+        `;
+      }
+      if (activeTab === "matches") {
+        return `
+          <h3>Latest scouting view</h3>
+          <div class="metric-row">
+            <div class="metric"><b>${scores.total}</b><span>club fit</span></div>
+            <div class="metric"><b>${scores.form}</b><span>form signal</span></div>
+            <div class="metric"><b>${scores.risk}</b><span>risk score</span></div>
+          </div>
+        `;
+      }
+      return renderPositionCard(player);
+    }
+
+    function render() {
+      const team = currentTeam();
+      let ranked = rankedPlayers();
+      if (!ranked.length) ranked = players.map(player => ({ player, scores: scorePlayer(team, player) })).sort((a, b) => b.scores.total - a.scores.total);
+      if (!ranked.some(item => item.player.id === selectedPlayerId)) selectedPlayerId = ranked[0].player.id;
+      const selected = ranked.find(item => item.player.id === selectedPlayerId) || ranked[0];
+      const player = selected.player;
+      const scores = selected.scores;
+
+      document.querySelector("#playerName").textContent = player.name;
+      document.querySelector("#playerClub").textContent = player.club;
+      document.querySelector("#profileCard").innerHTML = renderTabCard(player, scores);
+      document.querySelector("#transferValue").textContent = `Transfer value: ${formatMoney(player.value)}`;
+      document.querySelector("#highestValue").textContent = `Highest: ${formatMoney(player.highest)} (${player.highestDate})`;
+      document.querySelector("#fitBadge").textContent = `${scores.total}/100 fit`;
+      document.querySelector("#valueChart").innerHTML = valueChart(player);
+      document.querySelector("#statsGrid").innerHTML = `
+        <div class="metric"><b>${player.stats.goals}</b><span>goals</span></div>
+        <div class="metric"><b>${player.stats.assists}</b><span>assists</span></div>
+        <div class="metric"><b>${player.stats.rating}</b><span>rating</span></div>
+      `;
+
+      document.querySelector("#teamName").textContent = `${team.name} scouting model`;
+      document.querySelector("#teamSummary").textContent = team.summary;
+      document.querySelector("#briefTag").textContent = team.need;
+      document.querySelector("#styleBars").innerHTML = styleKeys.map(key => `
+        <div>
+          <div class="bar-label"><span>${key}</span><span>${team.style[key]}</span></div>
+          <div class="bar" style="--value:${team.style[key]}%"><span></span></div>
+        </div>
+      `).join("");
+
+      const shortlist = ranked.filter(item => item.player.position === positionSelect.value).slice(0, 5);
+      const visible = shortlist.length ? shortlist : ranked.slice(0, 5);
+      document.querySelector("#shortlistMeta").textContent = `${positionLabels[positionSelect.value]} | ${budgetSelect.selectedOptions[0].textContent} | ${visible.length} real profiles`;
+      document.querySelector("#shortlist").innerHTML = visible.map(({ player: p, scores: s }, index) => `
+        <button class="shortlist-card ${p.id === selectedPlayerId ? "active" : ""}" type="button" data-player="${p.id}">
+          <div>
+            <h4>${index + 1}. ${p.name}</h4>
+            <div class="meta">${p.club} | ${p.primary} | ${formatMoney(p.value)}</div>
+            <div class="tags">${p.traits.slice(0, 3).map(trait => `<span class="tag">${trait}</span>`).join("")}</div>
+          </div>
+          <div class="score" style="--score:${s.total}"><span>${s.total}</span></div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".shortlist-card").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedPlayerId = button.dataset.player;
+          render();
+        });
+      });
+
+      document.querySelector("#fitGrid").innerHTML = `
+        <div class="fit-cell"><b>${scores.tactical}</b><span>tactical fit</span></div>
+        <div class="fit-cell"><b>${scores.role}</b><span>role fit</span></div>
+        <div class="fit-cell"><b>${scores.market}</b><span>market lens</span></div>
+        <div class="fit-cell"><b>${scores.form}</b><span>form signal</span></div>
+      `;
+      const closestKeys = [...styleKeys].sort((a, b) => Math.abs(team.style[a] - player.style[a]) - Math.abs(team.style[b] - player.style[b]));
+      document.querySelector("#reasonList").innerHTML = [
+        `${player.name} maps to ${team.name}'s ${team.need.toLowerCase()} need with a ${scores.role}/100 role score.`,
+        `The tactical vector is closest on ${closestKeys[0]} and ${closestKeys[1]}.`,
+        `Live scout should verify: ${player.traits.slice(0, 3).join(", ")}.`
+      ].map(item => `<li>${item}</li>`).join("");
+
+      document.querySelector("#sourceList").innerHTML = players.map(p => `<li><a href="${p.source}" target="_blank" rel="noreferrer">${p.name}</a> - ${p.club}, ${p.primary}</li>`).join("");
+      document.querySelector("#obsidianNote").textContent = `# Scouting Note: ${player.name} -> ${team.name}
+
+Tags: #football-scouting #real-player-profile #fable-demo
+
+## Player
+- Club: ${player.club}
+- Position: ${player.primary}
+- Other roles: ${player.others.join(", ") || "None"}
+- Age: ${player.age}
+- Foot: ${player.foot}
+- Transfer value: ${formatMoney(player.value)}
+- Public profile: ${player.source}
+
+## Fit Model
+- Target club: ${team.name}
+- Position need: ${positionLabels[positionSelect.value]}
+- Fit score: ${scores.total}/100
+- Tactical fit: ${scores.tactical}/100
+- Role fit: ${scores.role}/100
+- Market lens: ${scores.market}/100
+- Form signal: ${scores.form}/100
+
+## Scout Checks
+- Verify traits live: ${player.traits.join(", ")}
+- Watch receiving zones, first-touch quality under pressure, and defensive transition behaviour.
+- Compare against the next two shortlist options before moving to recruitment meeting.`;
+    }
+
+    tabButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeTab = button.dataset.tab;
+        tabButtons.forEach(tab => tab.classList.toggle("active", tab === button));
+        render();
+      });
+    });
+
+    [teamSelect, positionSelect, budgetSelect, searchInput].forEach(input => input.addEventListener("input", render));
+
+    document.querySelector("#prevPlayer").addEventListener("click", () => {
+      const ranked = rankedPlayers();
+      const index = ranked.findIndex(item => item.player.id === selectedPlayerId);
+      selectedPlayerId = ranked[(index - 1 + ranked.length) % ranked.length].player.id;
+      render();
+    });
+
+    document.querySelector("#nextPlayer").addEventListener("click", () => {
+      const ranked = rankedPlayers();
+      const index = ranked.findIndex(item => item.player.id === selectedPlayerId);
+      selectedPlayerId = ranked[(index + 1) % ranked.length].player.id;
+      render();
+    });
+
+    document.querySelector("#resetView").addEventListener("click", () => {
+      teamSelect.value = "man-city";
+      positionSelect.value = "W";
+      budgetSelect.value = "balanced";
+      searchInput.value = "";
+      selectedPlayerId = "semenyo";
+      activeTab = "profile";
+      tabButtons.forEach(tab => tab.classList.toggle("active", tab.dataset.tab === "profile"));
+      render();
+    });
+
+    document.querySelector("#copyNote").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.querySelector("#obsidianNote").textContent);
+      document.querySelector("#captureStatus").textContent = "Copied.";
+      window.setTimeout(() => document.querySelector("#captureStatus").textContent = "Generated from selected player.", 1400);
+    });
+
+    render();
+  </script>
+</body>
+</html>
